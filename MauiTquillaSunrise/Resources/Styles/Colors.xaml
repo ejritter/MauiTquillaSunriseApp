@@ -26,7 +26,13 @@
     <Color x:Key="TquillaPanel">#26213D</Color>
     <Color x:Key="TquillaPanelAlt">#2F2850</Color>
     <Color x:Key="TquillaCard">#332B5F</Color>
-    
+
+    <!-- Semantic states, tuned to sit alongside the neon retro palette -->
+    <Color x:Key="TquillaDanger">#FF3B6E</Color>
+    <Color x:Key="TquillaDangerSurface">#4A1030</Color>
+    <Color x:Key="TquillaSuccess">#3DFFA8</Color>
+    <Color x:Key="TquillaMutedText">#BFAFD2</Color>
+
     <!-- Brushes for convenience -->
     <SolidColorBrush x:Key="TquillaPrimaryBrush" Color="{StaticResource TquillaPrimary}"/>
     <SolidColorBrush x:Key="TquillaTextBrush" Color="{StaticResource TquillaText}"/>
@@ -40,6 +46,8 @@
     <SolidColorBrush x:Key="TquillaCardBrush" Color="{StaticResource TquillaCard}"/>
     <SolidColorBrush x:Key="TquillaGoldBrush" Color="{StaticResource TquillaGold}"/>
     <SolidColorBrush x:Key="TquillaDarkPurpleBrush" Color="{StaticResource TquillaDarkPurple}"/>
+    <SolidColorBrush x:Key="TquillaDangerBrush" Color="{StaticResource TquillaDanger}"/>
+    <SolidColorBrush x:Key="TquillaSuccessBrush" Color="{StaticResource TquillaSuccess}"/>
 
     <!-- Light Theme (kept for reference if needed) -->
     <Color x:Key="LightEntryBackground">#FFF5EE</Color>

@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiTquillaSunrise.Pages.UserInfoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:icons="clr-namespace:IconFont.Maui.FluentIcons;assembly=IconFont.Maui.FluentIcons"
+    xmlns:vm="clr-namespace:MauiTquillaSunrise.ViewModel"
+    x:DataType="vm:UserInfoViewModel"
+    Title="User Info">
+
+    <ScrollView>
+        <!--
+            x:DataType is repeated on the content root: the nav host re-parents this view out of
+            the page, so compiled bindings must be anchored here rather than on the ContentPage.
+        -->
+        <Grid
+            x:DataType="vm:UserInfoViewModel"
+            Padding="{StaticResource PagePadding}"
+            RowDefinitions="Auto,Auto,Auto,Auto"
+            RowSpacing="24"
+            MaximumWidthRequest="720"
+            HorizontalOptions="Start">
+
+            <!--  Header  -->
+            <VerticalStackLayout Grid.Row="0" Spacing="4">
+                <Label Style="{StaticResource DisplayLabel}" Text="User Info" />
+                <Label
+                    Style="{StaticResource CaptionLabel}"
+                    Text="These credentials are written to every server you manage. They are held in memory only and are gone when the app closes." />
+            </VerticalStackLayout>
+
+            <!--  Username  -->
+            <Border Grid.Row="1" Style="{StaticResource PanelBorder}">
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+
+                    <Label
+                        Grid.Row="0"
+                        Style="{StaticResource FieldLabel}"
+                        Text="USERNAME" />
+
+                    <Grid
+                        Grid.Row="1"
+                        ColumnDefinitions="*,Auto,Auto"
+                        ColumnSpacing="8">
+
+                        <Border Grid.Column="0" Style="{StaticResource InputShellBorder}">
+                            <Entry
+                                IsPassword="{Binding IsUsernameHidden}"
+                                Placeholder="Domain user name"
+                                ReturnCommand="{Binding AddUsernameCommand}"
+                                Text="{Binding UserNameText, Mode=TwoWay}" />
+                        </Border>
+
+                        <Button
+                            Grid.Column="1"
+                            Command="{Binding ToggleUsernameVisibilityCommand}"
+                            FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                            SemanticProperties.Description="Show or hide the username"
+                            Style="{StaticResource IconButton}"
+                            Text="{x:Static icons:FluentIconsRegular.Eye24}">
+                            <Button.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsUsernameHidden}"
+                                    TargetType="Button"
+                                    Value="False">
+                                    <Setter Property="Text" Value="{x:Static icons:FluentIconsRegular.EyeOff24}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+
+                        <Button
+                            Grid.Column="2"
+                            Command="{Binding AddUsernameCommand}"
+                            FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                            SemanticProperties.Description="Add username"
+                            Style="{StaticResource IconButton}"
+                            Text="{x:Static icons:FluentIconsRegular.Add24}" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!--  Password  -->
+            <Border Grid.Row="2" Style="{StaticResource PanelBorder}">
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+
+                    <Label
+                        Grid.Row="0"
+                        Style="{StaticResource FieldLabel}"
+                        Text="PASSWORD" />
+
+                    <Grid
+                        Grid.Row="1"
+                        ColumnDefinitions="*,Auto,Auto"
+                        ColumnSpacing="8">
+
+                        <Border Grid.Column="0" Style="{StaticResource InputShellBorder}">
+                            <Entry
+                                IsPassword="{Binding IsPasswordHidden}"
+                                Placeholder="Password"
+                                ReturnCommand="{Binding AddPasswordCommand}"
+                                Text="{Binding PasswordText, Mode=TwoWay}" />
+                        </Border>
+
+                        <Button
+                            Grid.Column="1"
+                            Command="{Binding TogglePasswordVisibilityCommand}"
+                            FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                            SemanticProperties.Description="Show or hide the password"
+                            Style="{StaticResource IconButton}"
+                            Text="{x:Static icons:FluentIconsRegular.Eye24}">
+                            <Button.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsPasswordHidden}"
+                                    TargetType="Button"
+                                    Value="False">
+                                    <Setter Property="Text" Value="{x:Static icons:FluentIconsRegular.EyeOff24}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+
+                        <Button
+                            Grid.Column="2"
+                            Command="{Binding AddPasswordCommand}"
+                            FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                            SemanticProperties.Description="Add password"
+                            Style="{StaticResource IconButton}"
+                            Text="{x:Static icons:FluentIconsRegular.Add24}" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!--  Readiness banner  -->
+            <Border
+                Grid.Row="3"
+                Padding="12"
+                BackgroundColor="{StaticResource TquillaDarkPurple}"
+                Stroke="{StaticResource TquillaSecondary}"
+                StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label
+                        Grid.Column="0"
+                        FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                        FontSize="18"
+                        Text="{x:Static icons:FluentIconsRegular.Info24}"
+                        TextColor="{StaticResource TquillaSkyBlue}"
+                        VerticalOptions="Center" />
+
+                    <Label
+                        Grid.Column="1"
+                        Style="{StaticResource BodyLabel}"
+                        Text="Add a username and a password to continue to Servers."
+                        VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger
+                                Binding="{Binding HasCompleteCredentials}"
+                                TargetType="Label"
+                                Value="True">
+                                <Setter Property="Text" Value="Credentials set. You can move on to Servers." />
+                                <Setter Property="TextColor" Value="{StaticResource TquillaSuccess}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollView>
+</ContentPage>

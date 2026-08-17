@@ -1,0 +1,238 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MauiTquillaSunrise.Pages.ServersPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:icons="clr-namespace:IconFont.Maui.FluentIcons;assembly=IconFont.Maui.FluentIcons"
+    xmlns:model="clr-namespace:MauiTquillaSunrise.Model"
+    xmlns:vm="clr-namespace:MauiTquillaSunrise.ViewModel"
+    x:DataType="vm:ServersViewModel"
+    Title="Servers">
+
+    <!--
+        x:DataType is repeated on the content root because the nav host re-parents this view out
+        of the page. The initial load is NOT raised from here: neither the page's lifecycle events
+        nor a Loaded behaviour on this root fire once the nav bar has re-parented the content, so
+        LeftNavHostPage calls ServersViewModel.EnsureLoaded() from the nav item's page factory.
+    -->
+    <Grid
+        x:DataType="vm:ServersViewModel"
+        Padding="{StaticResource PagePadding}"
+        RowDefinitions="Auto,Auto,Auto,Auto,*"
+        RowSpacing="16">
+
+        <!--  Header  -->
+        <Grid
+            Grid.Row="0"
+            ColumnDefinitions="*,Auto,Auto"
+            ColumnSpacing="12">
+            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label Style="{StaticResource DisplayLabel}" Text="Servers" />
+                <Label Style="{StaticResource CaptionLabel}" Text="{Binding ServerStringCount}" />
+            </VerticalStackLayout>
+
+            <ActivityIndicator
+                Grid.Column="1"
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                VerticalOptions="Center"
+                WidthRequest="24"
+                HeightRequest="24" />
+
+            <Button
+                Grid.Column="2"
+                Command="{Binding LoadCommand}"
+                FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                SemanticProperties.Description="Reload servers"
+                Style="{StaticResource IconButton}"
+                Text="{x:Static icons:FluentIconsRegular.ArrowSync24}"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!--  Add a server  -->
+        <Border Grid.Row="1" Style="{StaticResource PanelBorder}">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+
+                <Label
+                    Grid.Row="0"
+                    Style="{StaticResource FieldLabel}"
+                    Text="ADD A SERVER" />
+
+                <Grid
+                    Grid.Row="1"
+                    ColumnDefinitions="*,Auto,Auto"
+                    ColumnSpacing="8">
+
+                    <Border Grid.Column="0" Style="{StaticResource InputShellBorder}">
+                        <Entry
+                            Placeholder="Server.Domain.com:Port"
+                            ReturnCommand="{Binding AddServerCommand}"
+                            Text="{Binding ServerText, Mode=TwoWay}" />
+                    </Border>
+
+                    <Button
+                        Grid.Column="1"
+                        Command="{Binding AddServerCommand}"
+                        FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                        SemanticProperties.Description="Add server"
+                        Style="{StaticResource IconButton}"
+                        Text="{x:Static icons:FluentIconsRegular.Add24}" />
+
+                    <Button
+                        Grid.Column="2"
+                        Command="{Binding UpdateAllCredentialsCommand}"
+                        Style="{StaticResource SecondaryButton}"
+                        Text="Update All Credentials" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!--  Domain filter and search  -->
+        <Border Grid.Row="2" Style="{StaticResource PanelBorder}">
+            <Grid
+                ColumnDefinitions="*,2*"
+                ColumnSpacing="16"
+                RowDefinitions="Auto,Auto"
+                RowSpacing="8">
+
+                <Label
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Style="{StaticResource FieldLabel}"
+                    Text="DOMAIN" />
+
+                <Label
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Style="{StaticResource FieldLabel}"
+                    Text="SEARCH" />
+
+                <Picker
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    ItemDisplayBinding="{Binding DomainName, x:DataType=model:DomainModel}"
+                    ItemsSource="{Binding Domains}"
+                    SelectedItem="{Binding SelectedDomain, Mode=TwoWay}"
+                    Title="Select Island:" />
+
+                <SearchBar
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Placeholder="Filter by server, domain or port"
+                    SearchCommand="{Binding SearchCommand}"
+                    Text="{Binding SearchText, Mode=TwoWay}" />
+            </Grid>
+        </Border>
+
+        <!--  Selection actions  -->
+        <Grid
+            Grid.Row="3"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="12"
+            IsVisible="{Binding HasSelection}">
+
+            <Label
+                Grid.Column="0"
+                Style="{StaticResource CaptionLabel}"
+                Text="Select one or more servers to remove them."
+                VerticalOptions="Center" />
+
+            <Button
+                Grid.Column="1"
+                Command="{Binding RemoveSelectedServersCommand}"
+                Style="{StaticResource DangerButton}"
+                Text="Remove Selected" />
+        </Grid>
+
+        <!--  Server list  -->
+        <Border
+            Grid.Row="4"
+            Padding="8"
+            Style="{StaticResource PanelBorder}">
+            <!--
+                The live selection is handed over as the command parameter rather than through a
+                SelectedItems binding: that property binds OneWayToSource and the CollectionView
+                mutates its list in place without re-assigning, so the ViewModel never saw the
+                selection. The parameter yields the same live IList the view owns, which also lets
+                the ViewModel clear the selection after a delete.
+            -->
+            <CollectionView
+                x:Name="ServerList"
+                EmptyView="{Binding EmptyMessage}"
+                ItemsSource="{Binding Servers}"
+                SelectionChangedCommand="{Binding SelectionChangedCommand}"
+                SelectionChangedCommandParameter="{Binding Source={x:Reference ServerList}, Path=SelectedItems}"
+                SelectionMode="Multiple">
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:ServerModel">
+                        <Border x:Name="RowBorder" Style="{StaticResource ListRowBorder}">
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroupList>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="{StaticResource TquillaPanelAlt}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="{StaticResource TquillaDarkPurple}" />
+                                                <Setter Property="Stroke" Value="{StaticResource TquillaGold}" />
+                                                <Setter Property="StrokeThickness" Value="2" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateGroupList>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+
+                                <Label
+                                    Grid.Column="0"
+                                    FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                                    FontSize="20"
+                                    Text="{x:Static icons:FluentIconsRegular.Server24}"
+                                    TextColor="{StaticResource TquillaSkyBlue}"
+                                    VerticalOptions="Center" />
+
+                                <VerticalStackLayout
+                                    Grid.Column="1"
+                                    Spacing="2"
+                                    VerticalOptions="Center">
+                                    <Label
+                                        LineBreakMode="TailTruncation"
+                                        MaxLines="1"
+                                        Style="{StaticResource CardTitleLabel}"
+                                        Text="{Binding ServerName}" />
+                                    <Label
+                                        LineBreakMode="TailTruncation"
+                                        MaxLines="1"
+                                        Style="{StaticResource CaptionLabel}"
+                                        Text="{Binding DomainName}" />
+                                </VerticalStackLayout>
+
+                                <Border
+                                    Grid.Column="2"
+                                    Style="{StaticResource BadgeBorder}"
+                                    VerticalOptions="Center">
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontSize="{StaticResource FontCaption}"
+                                        Text="{Binding Port}"
+                                        TextColor="{StaticResource TquillaGold}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+    </Grid>
+</ContentPage>

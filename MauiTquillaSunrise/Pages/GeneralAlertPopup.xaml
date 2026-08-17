@@ -1,0 +1,107 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="MauiTquillaSunrise.Pages.GeneralAlertPopup"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:icons="clr-namespace:IconFont.Maui.FluentIcons;assembly=IconFont.Maui.FluentIcons"
+    xmlns:model="clr-namespace:MauiTquillaSunrise.Model"
+    xmlns:vm="clr-namespace:MauiTquillaSunrise.ViewModel"
+    x:DataType="vm:GeneralAlertPopupViewModel">
+
+    <Border
+        Padding="24"
+        BackgroundColor="{StaticResource TquillaPanel}"
+        MaximumWidthRequest="560"
+        Stroke="{StaticResource TquillaBorderStroke}"
+        StrokeThickness="2">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="18" />
+        </Border.StrokeShape>
+
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="16">
+
+            <!--  Title  -->
+            <Grid
+                Grid.Row="0"
+                ColumnDefinitions="Auto,*"
+                ColumnSpacing="12">
+                <Label
+                    Grid.Column="0"
+                    FontFamily="{x:Static icons:FluentIconsRegular.FontFamily}"
+                    FontSize="24"
+                    Text="{x:Static icons:FluentIconsRegular.Warning24}"
+                    TextColor="{StaticResource TquillaGold}"
+                    VerticalOptions="Center" />
+
+                <Label
+                    Grid.Column="1"
+                    Style="{StaticResource SectionHeaderLabel}"
+                    Text="{Binding Title}"
+                    TextColor="{StaticResource TquillaGold}"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <!--  Message  -->
+            <Label
+                Grid.Row="1"
+                LineBreakMode="WordWrap"
+                Style="{StaticResource BodyLabel}"
+                Text="{Binding Message}" />
+
+            <!--  Servers this action applies to  -->
+            <Border
+                Grid.Row="2"
+                Padding="8"
+                BackgroundColor="{StaticResource TquillaDarkPurple}"
+                IsVisible="{Binding HasServers}"
+                MaximumHeightRequest="280"
+                Stroke="{StaticResource TquillaSecondary}"
+                StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+
+                <CollectionView ItemsSource="{Binding Servers}" SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout ItemSpacing="4" Orientation="Vertical" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:ServerModel">
+                            <Grid
+                                Padding="8,6"
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="8">
+                                <Label
+                                    Grid.Column="0"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Style="{StaticResource BodyLabel}"
+                                    Text="{Binding ServerName}" />
+                                <Label
+                                    Grid.Column="1"
+                                    Style="{StaticResource CaptionLabel}"
+                                    Text="{Binding DomainName}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <!--  Actions  -->
+            <HorizontalStackLayout
+                Grid.Row="3"
+                HorizontalOptions="End"
+                Spacing="12">
+                <Button
+                    Command="{Binding CancelClickedCommand}"
+                    IsVisible="{Binding ShowCancel}"
+                    Style="{StaticResource SecondaryButton}"
+                    Text="Cancel" />
+                <Button
+                    Command="{Binding OkayClickedCommand}"
+                    Style="{StaticResource PrimaryButton}"
+                    Text="OK" />
+            </HorizontalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

@@ -1,10 +1,10 @@
-﻿
 namespace MauiTquillaSunrise.Model;
+
 public partial class UserModel : ObservableObject
 {
     [ObservableProperty]
-    string userName = string.Empty;
+    public partial string UserName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    string password = string.Empty;
+    public partial string Password { get; set; } = string.Empty;
 }

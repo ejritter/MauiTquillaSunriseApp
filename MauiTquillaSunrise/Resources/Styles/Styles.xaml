@@ -1,84 +1,298 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
-<ResourceDictionary 
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:mct="clr-namespace:CommunityToolkit.Maui.Views;assembly=CommunityToolkit.Maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <Style TargetType="Border">
-        <Setter Property="Margin" Value="2" />
-        <Setter Property="Padding" Value="2" />
-        <Setter Property="Stroke" Value="{StaticResource TquillaBorderStroke}"/>
-        <Setter Property="StrokeThickness" Value="1"/>
-        
+    <!--
+        Styles architecture for the T-Quilla retro palette.
+
+        Every colour resolves through a Tquilla* key from Colors.xaml — no literals live here.
+        The app deliberately ships a single dark palette derived from retro_background.svg, so
+        these styles do not use AppThemeBinding; adding a real light palette is tracked as
+        follow-up work in .agent/project_overview.md.
+
+        Spacing follows a strict 4dp scale: 4 / 8 / 12 / 16 / 24 / 32.
+        Interactive surfaces are at least 44dp tall.
+    -->
+
+    <!-- ===================== Scale ===================== -->
+
+    <x:Double x:Key="SpaceXs">4</x:Double>
+    <x:Double x:Key="SpaceSm">8</x:Double>
+    <x:Double x:Key="SpaceMd">12</x:Double>
+    <x:Double x:Key="SpaceLg">16</x:Double>
+    <x:Double x:Key="SpaceXl">24</x:Double>
+    <x:Double x:Key="Space2Xl">32</x:Double>
+
+    <x:Double x:Key="TouchTargetMin">44</x:Double>
+
+    <x:Double x:Key="FontDisplay">28</x:Double>
+    <x:Double x:Key="FontSection">20</x:Double>
+    <x:Double x:Key="FontCardTitle">16</x:Double>
+    <x:Double x:Key="FontBody">14</x:Double>
+    <x:Double x:Key="FontCaption">12</x:Double>
+
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <Thickness x:Key="PagePadding">24</Thickness>
+
+    <!-- ===================== Typography ===================== -->
+
+    <Style x:Key="DisplayLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaGold}" />
     </Style>
-    
+
+    <Style x:Key="SectionHeaderLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSection}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
+    </Style>
+
+    <Style x:Key="CardTitleLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontCardTitle}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
+    </Style>
+
+    <Style x:Key="BodyLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
+    </Style>
+
+    <Style x:Key="CaptionLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontCaption}" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaMutedText}" />
+    </Style>
+
+    <!-- Small bold label sitting directly above an input. -->
+    <Style x:Key="FieldLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontCaption}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaSkyBlue}" />
+        <Setter Property="Margin" Value="2,0,0,0" />
+    </Style>
+
+    <!--
+        Default Label style. The previous implicit style forced WidthRequest=200 onto every
+        Label in the app, which fought every layout it appeared in.
+    -->
+    <Style TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
+    </Style>
+
+    <!-- ===================== Surfaces ===================== -->
+
+    <!-- Base panel: the page-level grouping container. -->
+    <Style x:Key="PanelBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaPanel}" />
+        <Setter Property="Stroke" Value="{StaticResource TquillaBorderStroke}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="16" />
+        </Setter>
+        <Setter Property="Shadow">
+            <Shadow Brush="{StaticResource TquillaBackgroundBrush}" Offset="0,6" Radius="18" Opacity="0.45" />
+        </Setter>
+    </Style>
+
+    <!-- Row surface used inside the server list. Flat: never nested inside another card. -->
+    <Style x:Key="ListRowBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaCard}" />
+        <Setter Property="Stroke" Value="{StaticResource TquillaSecondary}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="{StaticResource SpaceMd}" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="12" />
+        </Setter>
+    </Style>
+
+    <!-- Subtle inline tag, e.g. the port badge on a server row. -->
+    <Style x:Key="BadgeBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaDarkPurple}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="8" />
+        </Setter>
+    </Style>
+
+    <!-- Wraps an Entry so focus can be shown on the container rather than the bare control. -->
+    <Style x:Key="InputShellBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaCard}" />
+        <Setter Property="Stroke" Value="{StaticResource TquillaSecondary}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetMin}" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="10" />
+        </Setter>
+    </Style>
+
+    <Style TargetType="Border">
+        <Setter Property="Stroke" Value="{StaticResource TquillaBorderStroke}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape">
+            <RoundRectangle CornerRadius="12" />
+        </Setter>
+    </Style>
+
+    <!-- ===================== Inputs ===================== -->
+
     <Style TargetType="Entry">
-        <Setter Property="BackgroundColor" Value="{StaticResource TquillaPrimary}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource TquillaPlaceHolder}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetMin}" />
+        <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Focused">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
+                        </VisualState.Setters>
+                    </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaDisabled}"/>
+                            <Setter Property="TextColor" Value="{StaticResource TquillaPlaceHolder}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateGroupList>
         </Setter>
     </Style>
-    <Style TargetType="ImageButton">
-        <Setter Property="BackgroundColor" Value="{StaticResource TquillaPrimary}" />
-        <Setter Property="Source" Value="{DynamicResource ImageButtonIcon}" />
-    </Style>
-    <Style TargetType="Image" >
-        
-    </Style>
-    <Style TargetType="Label">
+
+    <Style TargetType="SearchBar">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaCard}" />
         <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
-        <Setter Property="WidthRequest" Value="200" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource TquillaPlaceHolder}" />
+        <Setter Property="CancelButtonColor" Value="{StaticResource TquillaGold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetMin}" />
     </Style>
-    <Style TargetType="CollectionView">
-        
-    </Style>
-    <Style TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource TquillaSecondary}" />
-        <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
-        <Setter Property="WidthRequest" Value="200" />
-        <Setter Property="Padding" Value="5" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaDisabled}"/>
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
-    </Style>
-    
+
     <Style TargetType="Picker">
         <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
-        <Setter Property="TitleColor" Value="{StaticResource TquillaText}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource TquillaPrimary}" />
+        <Setter Property="TitleColor" Value="{StaticResource TquillaGold}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaCard}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetMin}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{StaticResource TquillaPlaceHolder}"/>
-                            <Setter Property="TitleColor" Value="{StaticResource TquillaPlaceHolder}"/>
+                            <Setter Property="TextColor" Value="{StaticResource TquillaPlaceHolder}" />
+                            <Setter Property="TitleColor" Value="{StaticResource TquillaPlaceHolder}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateGroupList>
         </Setter>
     </Style>
+
+    <!-- ===================== Buttons ===================== -->
+
+    <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaSecondary}" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaText}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTargetMin}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaPanelAlt}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaDarkPurple}" />
+                            <Setter Property="Scale" Value="0.98" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaDisabled}" />
+                            <Setter Property="TextColor" Value="{StaticResource TquillaPlaceHolder}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaGold}" />
+        <Setter Property="BorderColor" Value="{StaticResource TquillaGold}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaDangerSurface}" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaDanger}" />
+        <Setter Property="BorderColor" Value="{StaticResource TquillaDanger}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+
+    <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
+
+    <!-- Square glyph button, e.g. add / reveal. Kept at the 44dp minimum target. -->
+    <Style x:Key="IconButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource TquillaSecondary}" />
+        <Setter Property="TextColor" Value="{StaticResource TquillaGold}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="{StaticResource TouchTargetMin}" />
+        <Setter Property="HeightRequest" Value="{StaticResource TouchTargetMin}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaPanelAlt}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Scale" Value="0.94" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource TquillaDisabled}" />
+                            <Setter Property="TextColor" Value="{StaticResource TquillaPlaceHolder}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Collections ===================== -->
+
+    <Style TargetType="CollectionView">
+        <Setter Property="SelectionMode" Value="None" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource TquillaSkyBlue}" />
+    </Style>
+
 </ResourceDictionary>

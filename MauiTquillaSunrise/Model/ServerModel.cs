@@ -1,26 +1,35 @@
-﻿
 namespace MauiTquillaSunrise.Model;
+
 public partial class ServerModel : ObservableObject, IComparable<ServerModel>
 {
     [ObservableProperty]
-    string serverName;
+    public partial string ServerName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    string domainName;
+    public partial string DomainName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    string port;
+    public partial string Port { get; set; } = string.Empty;
 
-    public int CompareTo(ServerModel other)
+    public int CompareTo(ServerModel? other)
     {
-        if (other == null) return 1;
+        if (other is null)
+        {
+            return 1;
+        }
 
-        int domainNameComparison = string.Compare(this.domainName, other.domainName, StringComparison.Ordinal);
-        if (domainNameComparison != 0) return domainNameComparison;
+        var domainNameComparison = string.Compare(DomainName, other.DomainName, StringComparison.Ordinal);
+        if (domainNameComparison != 0)
+        {
+            return domainNameComparison;
+        }
 
-        int serverNameComparison = string.Compare(this.serverName, other.serverName, StringComparison.Ordinal);
-        if (serverNameComparison != 0) return serverNameComparison;
+        var serverNameComparison = string.Compare(ServerName, other.ServerName, StringComparison.Ordinal);
+        if (serverNameComparison != 0)
+        {
+            return serverNameComparison;
+        }
 
-        return string.Compare(this.port, other.port, StringComparison.Ordinal);
+        return string.Compare(Port, other.Port, StringComparison.Ordinal);
     }
 }

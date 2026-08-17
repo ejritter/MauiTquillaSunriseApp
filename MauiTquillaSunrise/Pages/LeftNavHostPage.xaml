@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<nav:MauiLeftSideNavBarPage
+    x:Class="MauiTquillaSunrise.Pages.LeftNavHostPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:nav="clr-namespace:MauiLeftSideNavBar.Controls;assembly=MauiLeftSideNavBar"
+    Title="Maui T-Quilla Sunrise"
+    BackgroundImageSource="retro_background.png"
+    Mode="Open"
+    NavBarWidth="240"
+    FlyoutWidth="72"
+    NavItemSpacing="6"
+    NavItemsPadding="8,12"
+    NavBarBackgroundColor="{StaticResource TquillaPanel}"
+    ToolbarBackgroundColor="{StaticResource TquillaSecondary}"
+    ToolbarTextColor="{StaticResource TquillaText}"
+    DividerColor="{StaticResource TquillaBorderStroke}">
+
+    <!--
+        The nav items themselves are registered in code-behind: AddNavItem is an imperative API
+        with no XAML surface, so this page is the app's one sanctioned piece of page code-behind.
+    -->
+
+    <nav:MauiLeftSideNavBarPage.NavBarHeader>
+        <VerticalStackLayout Padding="16,4,16,12" Spacing="2">
+            <Label
+                Style="{StaticResource CardTitleLabel}"
+                Text="T-Quilla Sunrise"
+                TextColor="{StaticResource TquillaGold}" />
+            <Label
+                Style="{StaticResource CaptionLabel}"
+                Text="Credential Manager" />
+        </VerticalStackLayout>
+    </nav:MauiLeftSideNavBarPage.NavBarHeader>
+
+    <nav:MauiLeftSideNavBarPage.NavBarFooter>
+        <Border
+            Margin="8,0,8,12"
+            Padding="12,8"
+            BackgroundColor="{StaticResource TquillaDarkPurple}"
+            Stroke="{StaticResource TquillaSecondary}"
+            StrokeThickness="1">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
+            <Label
+                LineBreakMode="TailTruncation"
+                MaxLines="1"
+                Style="{StaticResource CaptionLabel}"
+                Text="{Binding CurrentPageTitle, Source={RelativeSource AncestorType={x:Type nav:MauiLeftSideNavBarPage}}}"
+                TextColor="{StaticResource TquillaSkyBlue}" />
+        </Border>
+    </nav:MauiLeftSideNavBarPage.NavBarFooter>
+
+</nav:MauiLeftSideNavBarPage>
